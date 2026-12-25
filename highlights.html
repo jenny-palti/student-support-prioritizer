@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narration highlights</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #14140F;
+    color: #F5F4EE;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    overflow: hidden;
+  }
+  #stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(14px, 4vw, 48px);
+    text-align: center;
+    overflow: hidden;
+  }
+  #text {
+    font-size: clamp(20px, 5vw, 50px);
+    line-height: 1.25;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    max-width: 22ch;
+    white-space: pre-line;
+    transition: opacity .12s;
+  }
+  #text.kicker {
+    color: #C9C6B8;
+    font-weight: 400;
+    font-size: clamp(16px, 3.6vw, 34px);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    max-width: 26ch;
+  }
+  #text.list {
+    font-size: clamp(12px, 2.1vw, 21px);
+    text-align: left;
+    max-width: none;
+    white-space: normal;
+    line-height: 1.35;
+    font-weight: 400;
+  }
+  #text.list .grp { margin-bottom: 0.85em; }
+  #text.list .grp:last-child { margin-bottom: 0; }
+  #text.list .p {
+    color: #E8B55F;
+    font-weight: 500;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    font-size: 0.78em;
+    margin-bottom: 0.2em;
+  }
+  #text.list .lv { color: #F5F4EE; }
+  #text.list .n { color: #8E8C80; }
+  #controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 clamp(10px, 2.5vw, 20px) clamp(10px, 2.5vw, 18px);
+  }
+  button {
+    flex: 1;
+    padding: clamp(9px, 2vw, 15px);
+    font-size: clamp(14px, 2.4vw, 19px);
+    font-family: inherit;
+    color: #C9C6B8;
+    background: #22221B;
+    border: 1px solid #35342C;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  button:hover { background: #2C2B23; color: #F5F4EE; }
+  button:active { background: #35342C; }
+  #back { flex: 0 0 26%; }
+  #count {
+    font-size: 12px;
+    color: #76746A;
+    text-align: center;
+    padding-bottom: clamp(8px, 2vw, 14px);
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+  <div id="stage"><div id="text"></div></div>
+  <div id="controls">
+    <button id="back" aria-label="Previous">&#9664;</button>
+    <button id="next" aria-label="Next">Next &#9654;</button>
+  </div>
+  <div id="count"></div>
+<script>
+  var levelsHtml =
+    '<div class="grp"><div class="p">Protocol A &middot; Immediate safety follow-up</div>' +
+    '<div class="lv"><span class="n">1</span> &nbsp;Contact the same day</div>' +
+    '<div class="lv"><span class="n">2</span> &nbsp;Contact within 24-48 hours</div></div>' +
+    '<div class="grp"><div class="p">Protocol B &middot; Clinician review</div>' +
+    '<div class="lv"><span class="n">3</span> &nbsp;Review and contact within 3 days</div>' +
+    '<div class="lv"><span class="n">4</span> &nbsp;Review and contact within 4 days</div></div>' +
+    '<div class="grp"><div class="p">Protocol C &middot; Support and check-in</div>' +
+    '<div class="lv"><span class="n">5</span> &nbsp;Offer check-in</div>' +
+    '<div class="lv"><span class="n">6</span> &nbsp;Standard</div></div>';
+
+  var cards = [
+    { k: 1, t: "Student Support Prioritizer" },
+    { t: "Sort the students —\nmost urgent first" },
+    { t: "Every student is screened.\nOnly the order changes." },
+    { k: 1, t: "Two stages" },
+    { t: "17 questions\nstress + anxiety" },
+    { t: "9 questions\ndepression + self-harm" },
+    { t: "Logistic regression\n2,400 trained · 600 tested" },
+    { t: "Three waves,\nordered by urgency" },
+    { t: "Predicted 65 / 40 / 13\nTest 63 / 42 / 12" },
+    { t: "Wave 1: about 5× more likely" },
+    { k: 1, t: "Stage 2 — PHQ-9" },
+    { list: 1, h: levelsHtml },
+    { k: 1, t: "Generative AI" },
+    { t: "20 pieces of guidance\nfrom 6 published sources" },
+    { t: "Gemini for the meaning\nNumPy for the matching" },
+    { t: "Summary:\nfacts from code,\nwriting from Gemini" },
+    { t: "Every student is screened.\nThe tool only decides the order." }
+  ];
+
+  var i = 0;
+  var text = document.getElementById("text");
+  var count = document.getElementById("count");
+
+  function draw() {
+    var c = cards[i];
+    text.style.opacity = 0;
+    setTimeout(function () {
+      if (c.list) { text.innerHTML = c.h; text.className = "list"; }
+      else { text.textContent = c.t; text.className = c.k ? "kicker" : ""; }
+      text.style.opacity = 1;
+    }, 90);
+    count.textContent = (i + 1) + " / " + cards.length;
+  }
+
+  function go(n) {
+    i = Math.max(0, Math.min(cards.length - 1, i + n));
+    draw();
+  }
+
+  document.getElementById("next").addEventListener("click", function (e) { e.stopPropagation(); go(1); });
+  document.getElementById("back").addEventListener("click", function (e) { e.stopPropagation(); go(-1); });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter" || e.key === "ArrowDown") { e.preventDefault(); go(1); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); go(-1); }
+    if (e.key === "Home") { i = 0; draw(); }
+  });
+
+  draw();
+</script>
+</body>
+</html>

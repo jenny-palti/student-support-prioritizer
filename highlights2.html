@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narration highlights</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #14140F;
+    color: #F5F4EE;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    overflow: hidden;
+  }
+  #stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(16px, 5vw, 56px);
+    text-align: center;
+  }
+  #text {
+    font-size: clamp(20px, 5.2vw, 52px);
+    line-height: 1.25;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    max-width: 22ch;
+    white-space: pre-line;
+    transition: opacity .12s;
+  }
+  #text.kicker {
+    color: #C9C6B8;
+    font-weight: 400;
+    font-size: clamp(16px, 3.6vw, 34px);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    max-width: 26ch;
+  }
+  #controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 clamp(10px, 2.5vw, 20px) clamp(10px, 2.5vw, 18px);
+  }
+  button {
+    flex: 1;
+    padding: clamp(10px, 2.2vw, 16px);
+    font-size: clamp(15px, 2.6vw, 20px);
+    font-family: inherit;
+    color: #C9C6B8;
+    background: #22221B;
+    border: 1px solid #35342C;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  button:hover { background: #2C2B23; color: #F5F4EE; }
+  button:active { background: #35342C; }
+  #back { flex: 0 0 26%; }
+  #count {
+    font-size: 12px;
+    color: #76746A;
+    text-align: center;
+    padding-bottom: clamp(8px, 2vw, 14px);
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+  <div id="stage"><div id="text"></div></div>
+  <div id="controls">
+    <button id="back" aria-label="Previous">&#9664;</button>
+    <button id="next" aria-label="Next">Next &#9654;</button>
+  </div>
+  <div id="count"></div>
+<script>
+  var cards = [
+    { k: 1, t: "Student Support Prioritizer" },
+    { t: "Who does the counselor see first?" },
+    { t: "Every student is screened.\nOnly the order changes." },
+    { k: 1, t: "Stage 1 — Pre-screen" },
+    { t: "17 questions\nstress + anxiety" },
+    { t: "Logistic regression\ntrained on 2,400 students" },
+    { t: "Three waves,\nordered by urgency" },
+    { t: "Predicted 65 / 40 / 13\nTest 63 / 42 / 12" },
+    { t: "Wave 1: about 5× more likely" },
+    { k: 1, t: "Stage 2 — PHQ-9" },
+    { t: "Item 9 overrides\nthe total score" },
+    { t: "6 levels · 3 protocols" },
+    { k: 1, t: "Generative AI" },
+    { t: "RAG — 20 passages\nfrom 6 published sources" },
+    { t: "Gemini for the meaning\nNumPy for the matching" },
+    { t: "Summary: facts from code,\ntwo sections from Gemini" },
+    { t: "Every student is screened.\nThe tool only decides the order." }
+  ];
+  var i = 0;
+  var text = document.getElementById("text");
+  var count = document.getElementById("count");
+
+  function draw() {
+    var c = cards[i];
+    text.style.opacity = 0;
+    setTimeout(function () {
+      text.textContent = c.t;
+      text.className = c.k ? "kicker" : "";
+      text.style.opacity = 1;
+    }, 90);
+    count.textContent = (i + 1) + " / " + cards.length;
+  }
+
+  function go(n) {
+    i = Math.max(0, Math.min(cards.length - 1, i + n));
+    draw();
+  }
+
+  document.getElementById("next").addEventListener("click", function (e) { e.stopPropagation(); go(1); });
+  document.getElementById("back").addEventListener("click", function (e) { e.stopPropagation(); go(-1); });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter" || e.key === "ArrowDown") { e.preventDefault(); go(1); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); go(-1); }
+    if (e.key === "Home") { i = 0; draw(); }
+  });
+
+  draw();
+</script>
+</body>
+</html>

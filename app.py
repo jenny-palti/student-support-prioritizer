@@ -5,6 +5,7 @@ import pandas as pd
 import streamlit as st
 import main
 import guidance
+import requests
 
 try:
     os.environ["GOOGLE_API_KEY"] = st.secrets["GOOGLE_API_KEY"]
@@ -147,7 +148,7 @@ st.markdown(
 
 st.title("Student Support Prioritizer")
 
-prescreen_tab, phq_tab = st.tabs(["Pre-screen", "PHQ-9 follow-up"])
+prescreen_tab, phq_tab, student_tab = st.tabs(["Pre-screen", "PHQ-9 follow-up", "Student form"])
 
 with phq_tab:
     st.subheader("Patient health questionnaire-9 (PHQ-9)")
@@ -319,3 +320,48 @@ with prescreen_tab:
             st.write(f"Screening: {info['screening']}")
             st.write(f"Session: {info['session']}")
             st.write("")
+
+
+with student_tab:
+    st.subheader("PHQ-9 questionnaire")
+    st.caption(
+        "Your answers go to your school counselor, who will follow up with you. "
+        "This is not a diagnosis."
+    )
+
+    with st.form("student_form"):
+        student_id = st.text_input("Student ID")
+        student_answers = {}
+        for i in range(1, 10):
+            student_answers[i] = st.radio(
+                f"{i}. {main.PHQ_NAMES[i]}",
+                options=list(ANSWER_OPTIONS.keys()),
+                format_func=lambda value: ANSWER_OPTIONS[value],
+                horizontal=True,
+                index=None,
+                key=f"student_phq{i}",
+            )
+        submitted = st.form_submit_button("Send")
+
+
+    if submitted:
+        if not student_id.strip():
+            st.error("Please enter your student ID.")
+        elif any(answer is None for answer in student_answers.values()):
+            st.error("Please answer all nine questions.")
+        else:
+            payload = {"student_id": student_id.strip()}
+            for i in range(1, 10):
+                payload[f"phq{i}"] = student_answers[i]
+            try:
+                response = requests.post(
+                    st.secrets["WEBHOOK_URL"],
+                    json=payload,
+                    headers={"X-Intake-Token": st.secrets["INTAKE_TOKEN"]},
+                    timeout=10,
+                )
+                response.raise_for_status()
+                st.success("Thank you. Your answers were sent to your counselor.")
+            except Exception as error:
+                print("Send failed:", type(error).__name__)
+                st.error("Your answers could not be sent. Please tell your counselor.")

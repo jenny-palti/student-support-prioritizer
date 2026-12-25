@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walkthrough script</title>
+<style>
+  :root { --fs: 14px; --cols: 3; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #FBFAF6;
+    color: #16150F;
+    font-family: "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 12px 18px 18px;
+  }
+  #bar {
+    display: flex; align-items: center; gap: 8px;
+    padding-bottom: 10px; margin-bottom: 10px;
+    border-bottom: 1px solid #DEDCD2;
+    font-size: 12px; color: #6B6A60;
+  }
+  #bar button {
+    font: inherit; font-size: 13px; padding: 4px 10px;
+    background: #fff; color: #16150F;
+    border: 1px solid #CFCDC2; border-radius: 6px; cursor: pointer;
+  }
+  #bar button:hover { background: #F0EEE6; }
+  #doc { column-count: var(--cols); column-gap: 26px; font-size: var(--fs); line-height: 1.45; }
+  p { margin: 0 0 7px; break-inside: avoid; }
+  .cue { color: #9A4A1E; font-weight: 600; margin: 0 0 5px; break-inside: avoid; break-after: avoid; }
+  h2 {
+    font-size: calc(var(--fs) + 1px); text-transform: uppercase;
+    letter-spacing: .08em; color: #6B6A60; font-weight: 700;
+    margin: 12px 0 6px; break-inside: avoid; break-after: avoid;
+  }
+  h2:first-child { margin-top: 0; }
+  @media print {
+    @page { size: A4 landscape; margin: 12mm; }
+    #bar { display: none; }
+    body { background: #fff; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="bar">
+  <button onclick="bump(-1)">A−</button>
+  <button onclick="bump(1)">A+</button>
+  <button onclick="cols(2)">2 col</button>
+  <button onclick="cols(3)">3 col</button>
+  <button onclick="cols(4)">4 col</button>
+  <span id="info"></span>
+</div>
+
+<div id="doc">
+
+<h2>Opening</h2>
+<p class="cue">▸ HIGHLIGHTS: card 1</p>
+<p>For my project, I created a Student Support Prioritizer.</p>
+<p>I used to be a school psychologist, and at the beginning of each year we would meet and get to know hundreds of new students, and we would always struggle to understand how urgently they needed help and whether there were any students at risk. And the only tools we had were questionnaires, and they didn't really solve the problem. Students hated doing old-school pen and paper tests. They were not truthful when they answered. And these tests also created a lot of paperwork, a lot of scoring, and that's not practical for the counselor either.</p>
+
+<p class="cue">▸ NEXT — "Sort the students, most urgent first"</p>
+<p>So I wanted to create a tool that helps mental health workers in educational settings sort students, and make sure the ones who actually need the most urgent help get it first.</p>
+
+<p class="cue">▸ NEXT — "Every student is screened. Only the order changes."</p>
+<p>In this system, every student is still screened with the same tools and the same seriousness. The only thing this tool decides is the order.</p>
+
+<p class="cue">▸ NEXT — "Two stages"</p>
+<p>It works in two stages. First, a pre-screen made up of two standardized tests about stress and anxiety. Then another one that looks at where the student stands in relation to depression and thoughts of self-harm. All of them are standardized tests, and all of them have published scoring systems.</p>
+
+<h2>The tour — all three tests</h2>
+<p class="cue">▸ APP: Pre-screen tab</p>
+<p>Let me quickly show you how they look. This is the pre-screen.</p>
+
+<p class="cue">▸ NEXT — "17 questions, stress + anxiety"<br>▸ APP: scroll the stress questions, then the anxiety questions</p>
+<p>This is the first test, about stress in the last month. And this is the second test, about worry and tension in the last two weeks.</p>
+
+<p class="cue">▸ NEXT — "9 questions, depression + self-harm"<br>▸ APP: PHQ-9 tab</p>
+<p>And then this is the follow-up test, the PHQ-9. This one is made up of nine questions. The most important item in this questionnaire is considered to be the ninth, because this is the item that asks students whether they have thoughts of being better off dead, or of self-harm.</p>
+
+<h2>Stage one in depth</h2>
+<p class="cue">▸ APP: back to the Pre-screen tab<br>▸ NEXT — "Logistic regression, 2,400 trained, 600 tested"</p>
+<p>I found a survey of almost 3,000 students who answered all the questions in these three tests. I trained a logistic regression model on almost 2,400 of them, and kept 600 aside to test.</p>
+
+<p class="cue">▸ APP: click Typical wave 1, scroll to Suggested priority</p>
+<p>Let me show you how a typical answer sheet for a hypothetical student would look. Let's assume this student gave critical answers. We go down, and we see the suggested priority.</p>
+
+<p class="cue">▸ NEXT — "Three waves, ordered by urgency"</p>
+<p>Wave one is seen first. Everything for these students needs to be immediate — they immediately need to be taken to further testing, and they immediately need to see the counselor.</p>
+
+<p class="cue">▸ NEXT — "Predicted 65 / 40 / 13 → Test 63 / 42 / 12"</p>
+<p>When I looked at the training data, I predicted that 65 percent of wave one, 40 percent of wave two and 13 percent of wave three would have reported thoughts of self-harm. Then I moved on to the 600 students my tool had never seen, and the percentages came out 63, 42 and 12 — almost identical.</p>
+
+<p class="cue">▸ NEXT — "Wave 1: about 5× more likely"</p>
+<p>Which is to say a student in wave one was about five times more likely to have reported thoughts of self-harm than a student in wave three.</p>
+
+<h2>Stage two</h2>
+<p class="cue">▸ NEXT — "Stage 2, PHQ-9"<br>▸ APP: PHQ-9 tab, click Typical level 1</p>
+<p>And then we move on to the next stage, the PHQ-9. Let me show you a student who would be in the most urgent level. Their answer panel would look something like this.</p>
+
+<p class="cue">▸ APP: scroll to the Follow-up section</p>
+<p>In the follow-up section, the counselor first sees how this student answered the ninth item, because it's the most important one, and then the student's total score.</p>
+
+<p class="cue">▸ NEXT — grouped card: six levels under three protocols</p>
+<p>Depending on where they stand based on those two outcomes, I wrote three protocols and six levels.</p>
+<p>And I added an escalation rule. If any answer above zero on item nine — several days, more than half the days, or nearly every day for thoughts of being better off dead or of self-harm — that answer overrides the total score, and the student moves up to immediate safety follow-up, to be contacted on the same day.</p>
+
+<p class="cue">▸ APP: back to the follow-up block. Leave the grouped card up.</p>
+<p>Depending on the student's answer and the total score, you can see which protocol the clinician needs to follow and where the student stands in terms of urgency. And there's also a list of all the items the student scored high on.</p>
+
+<h2>Generative AI</h2>
+<p class="cue">▸ APP: scroll to "Suggested further reading"<br>▸ NEXT — "Generative AI"</p>
+<p>And below that I built another section with RAG.</p>
+
+<p class="cue">▸ NEXT — "20 pieces of guidance from 6 published sources"</p>
+<p>I took six published sources on suicide prevention and student support, and wrote twenty short pieces of guidance from them. The app shows them as they are.</p>
+
+<p class="cue">▸ NEXT — "Gemini for the meaning, NumPy for the matching"</p>
+<p>Gemini turns those and my protocol steps into numbers that capture their meaning, and NumPy measures how close they are. That's how my protocols and my resources get matched — so that whenever a counselor sees a student's result, they always have some further guidance next to it.</p>
+
+<p class="cue">▸ APP: click Generate summary<br>▸ NEXT — "Summary: facts from code, writing from Gemini"</p>
+<p>Because this screen already holds a lot of information, I wanted to make the counselor's life a bit easier, so I added a Generate summary button here.</p>
+<p>The first paragraph comes straight from my code — how the student answered item nine, their overall score, and what the protocol says for them. The second paragraph is Gemini restating which items the student scored high on. And the last part summarizes what those sources say.</p>
+
+<p class="cue">▸ NEXT — final card</p>
+<p>And this is, in general, how my tool works.</p>
+
+<h2>Say it right</h2>
+<p>Logistic <strong>regression</strong>, not distribution. <strong>RAG</strong>, three letters. <strong>PHQ-9</strong>, not PHQ-1. <strong>Survey</strong>, not study. "Several days" / "nearly every day", not "a one" / "a three". Avoid "passages out of them".</p>
+<p><strong>Not</strong> "Gemini summarizing the overall condition" — it restates which items scored high. <strong>Not</strong> "what the sources recommend for such cases" — it never sees the student.</p>
+
+</div>
+
+<script>
+  var fs = 14, c = 3;
+  function apply() {
+    document.documentElement.style.setProperty('--fs', fs + 'px');
+    document.documentElement.style.setProperty('--cols', c);
+    document.getElementById('info').textContent = fs + 'px · ' + c + ' columns';
+  }
+  function bump(n) { fs = Math.max(9, Math.min(28, fs + n)); apply(); }
+  function cols(n) { c = n; apply(); }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '+' || e.key === '=') bump(1);
+    if (e.key === '-') bump(-1);
+  });
+  apply();
+</script>
+</body>
+</html>
